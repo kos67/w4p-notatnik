@@ -2,8 +2,9 @@
   --tlo: #f4f6f9;
   --karta: #ffffff;
   --tekst: #1e293b;
-  --wyciszony: #64748b;
+  --wyciszony: #475569;
   --akcent: #1d4ed8;
+  --akcent-tekst: #1d4ed8;
   --ramka: #e2e8f0;
   --kod-tlo: #0f172a;
   --kod-tekst: #e2e8f0;
@@ -16,6 +17,8 @@ body.ciemny {
   --karta: #1e293b;
   --tekst: #f1f5f9;
   --wyciszony: #94a3b8;
+  --akcent: #1d4ed8;
+  --akcent-tekst: #60a5fa;
   --ramka: #334155;
   --kod-tlo: #020617;
   --kod-tekst: #f8fafc;
@@ -41,6 +44,11 @@ body {
   flex-direction: column;
   min-height: 100vh;
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+:focus-visible {
+  outline: 3px solid var(--akcent-tekst);
+  outline-offset: 2px;
 }
 
 .kontener {
@@ -104,7 +112,7 @@ body {
 }
 
 .nawigacja-lista a:hover {
-  color: var(--akcent);
+  color: var(--akcent-tekst);
 }
 
 .siatka {
@@ -131,7 +139,7 @@ body {
 
 .karta h2 {
   font-size: 1.15rem;
-  color: var(--akcent);
+  color: var(--akcent-tekst);
   transition: color 0.25s ease;
 }
 
@@ -151,7 +159,8 @@ code {
 
 .przycisk-akcji,
 .przycisk-koloru,
-.przycisk-quiz {
+.przycisk-quiz,
+.przycisk-drugi {
   font: inherit;
   font-size: 0.92rem;
   font-weight: 600;
@@ -234,11 +243,6 @@ body.ciemny .wynik-quizu.blad {
   box-shadow: var(--cien);
 }
 
-.notatnik-box h2 {
-  font-size: 1.1rem;
-  margin-bottom: 0.35rem;
-}
-
 .notatnik-naglowek {
   display: flex;
   flex-wrap: wrap;
@@ -251,7 +255,7 @@ body.ciemny .wynik-quizu.blad {
 .status-zapisu {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--akcent);
+  color: var(--akcent-tekst);
 }
 
 .opis-notatnika {
@@ -282,8 +286,8 @@ body.ciemny .wynik-quizu.blad {
 }
 
 .pole-notatki:focus {
-  outline: 2px solid var(--akcent);
-  border-color: var(--akcent);
+  outline: 2px solid var(--akcent-tekst);
+  border-color: var(--akcent-tekst);
 }
 
 .notatnik-akcje {
@@ -301,9 +305,24 @@ body.ciemny .wynik-quizu.blad {
 
 .stopka {
   margin-top: auto;
-  padding: 1.25rem 0;
-  margin-top: 3rem;
+  padding: 2rem 0 1.25rem;
   border-top: 1px solid var(--ramka);
   color: var(--wyciszony);
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  .karta:hover {
+    transform: none;
+  }
 }
