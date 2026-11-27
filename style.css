@@ -176,6 +176,11 @@ code {
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
+.przycisk-mini {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+}
+
 .przycisk-akcji {
   align-self: flex-start;
   background: var(--akcent);
@@ -318,7 +323,6 @@ body.ciemny .wynik-quizu.blad {
   color: var(--wyciszony);
   text-align: center;
 }
-
 .edytor-siatka {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -362,6 +366,13 @@ body.ciemny .wynik-quizu.blad {
   outline: none;
 }
 
+.podglady-siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
 .podglad-skladni-box {
   background: var(--kod-tlo);
   color: var(--kod-tekst);
@@ -393,6 +404,63 @@ body.ciemny .wynik-quizu.blad {
   padding: 0;
 }
 
+.podglad-renderu-box {
+  background: var(--kod-tlo);
+  color: var(--kod-tekst);
+  border-radius: 8px;
+  border: 1px solid var(--ramka);
+  padding: 0.75rem 0.9rem;
+}
+
+.podglad-naglowek-z-akcja {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.podglad-html {
+  width: 100%;
+  min-height: 13rem;
+  border: 1px solid var(--ramka);
+  border-radius: 6px;
+  background: var(--karta);
+}
+
+.status-podgladu-html {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--wyciszony);
+}
+
+.wskazowki-box {
+  margin-top: 0.65rem;
+  border-top: 1px solid var(--ramka);
+  padding-top: 0.55rem;
+}
+
+.wskazowki-tytul {
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+
+.wskazowki-html ul {
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.wskazowki-html li {
+  color: var(--kod-tekst);
+  font-size: 0.88rem;
+}
+
+.wskazowki-html .ok {
+  color: #86efac;
+  font-size: 0.88rem;
+}
+
 .sk-tag {
   color: #60a5fa;
   font-weight: 600;
@@ -406,7 +474,6 @@ body.ciemny .wynik-quizu.blad {
   color: #94a3b8;
   font-style: italic;
 }
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
