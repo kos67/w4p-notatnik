@@ -12,10 +12,10 @@ jobs:
 
     steps:
       - name: Pobierz pliki z repozytorium
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Wyslij pliki przez SSH (rsync)
-        uses: burnett01/rsync-deployments@7.0.2
+        uses: burnett01/rsync-deployments@v8
         with:
           switches: -avz --delete --exclude='.git*' --exclude='.github/' --exclude='README.md'
           path: ./
