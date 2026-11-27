@@ -17,11 +17,15 @@ body.ciemny {
   --karta: #1e293b;
   --tekst: #f1f5f9;
   --wyciszony: #94a3b8;
-  --akcent: #1d4ed8;
+  --akcent-tekst: #60a5fa;
   --ramka: #334155;
   --kod-tlo: #020617;
   --kod-tekst: #f8fafc;
   --cien: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+body.ciemny.akcent-ustawiony {
+  --akcent-tekst: inherit;
 }
 
 * {
