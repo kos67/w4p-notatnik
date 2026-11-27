@@ -30,20 +30,21 @@
     </div>
   </nav>
 
-  <main class="kontener siatka">
-    <article id="html" class="karta">
-      <h2>1. Semantyczny HTML5</h2>
-      <p>HTML odpowiada za treść i strukturę. Zamiast samych <code>&lt;div&gt;</code> używamy znaczników opisujących rolę elementu:</p>
-      <ul class="lista-znacznikow">
-        <li><code>&lt;header&gt;</code> – nagłówek strony</li>
-        <li><code>&lt;nav&gt;</code> – menu nawigacyjne</li>
-        <li><code>&lt;main&gt;</code> i <code>&lt;article&gt;</code> – treść główna</li>
-        <li><code>&lt;footer&gt;</code> – stopka strony</li>
-      </ul>
-      <button type="button" id="przycisk-kod" class="przycisk-akcji" aria-expanded="false">
-        Pokaż przykład szkieletu
-      </button>
-      <pre id="przyklad-kod" class="blok-kodu" hidden><code>&lt;!DOCTYPE html&gt;
+  <main class="kontener">
+    <div class="siatka">
+      <article id="html" class="karta">
+        <h2>1. Semantyczny HTML5</h2>
+        <p>HTML odpowiada za treść i strukturę. Zamiast samych <code>&lt;div&gt;</code> używamy znaczników opisujących rolę elementu:</p>
+        <ul class="lista-znacznikow">
+          <li><code>&lt;header&gt;</code> – nagłówek strony</li>
+          <li><code>&lt;nav&gt;</code> – menu nawigacyjne</li>
+          <li><code>&lt;main&gt;</code> i <code>&lt;article&gt;</code> – treść główna</li>
+          <li><code>&lt;footer&gt;</code> – stopka strony</li>
+        </ul>
+        <button type="button" id="przycisk-kod" class="przycisk-akcji" aria-expanded="false">
+          Pokaż przykład szkieletu
+        </button>
+        <pre id="przyklad-kod" class="blok-kodu" hidden><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="pl"&gt;
   &lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;/head&gt;
   &lt;body&gt;
@@ -52,48 +53,49 @@
     &lt;footer&gt;Stopka&lt;/footer&gt;
   &lt;/body&gt;
 &lt;/html&gt;</code></pre>
-    </article>
+      </article>
 
-    <article id="css" class="karta">
-      <h2>2. Nowoczesny CSS3</h2>
-      <p>CSS odpowiada za wygląd. Kolory trzymamy w zmiennych <code>:root</code>, więc zmiana jednej wartości odświeża całą stronę.</p>
-      <p class="opis-pomocniczy">Przetestuj działanie zmiennej <code>--akcent</code> na żywo:</p>
-      <div class="grupa-kolorow" role="group" aria-label="Wybór koloru przewodniego">
-        <button type="button" class="przycisk-koloru aktywny" data-kolor="#1d4ed8">Niebieski</button>
-        <button type="button" class="przycisk-koloru" data-kolor="#047857">Szmaragd</button>
-        <button type="button" class="przycisk-koloru" data-kolor="#b45309">Bursztyn</button>
-      </div>
-    </article>
+      <article id="css" class="karta">
+        <h2>2. Nowoczesny CSS3</h2>
+        <p>CSS odpowiada za wygląd. Kolory trzymamy w zmiennych <code>:root</code>, więc zmiana jednej wartości odświeża całą stronę.</p>
+        <p class="opis-pomocniczy">Przetestuj działanie zmiennej <code>--akcent</code> na żywo:</p>
+        <div class="grupa-kolorow" role="group" aria-label="Wybór koloru przewodniego">
+          <button type="button" class="przycisk-koloru aktywny" data-kolor="#1d4ed8" data-kolor-ciemny="#60a5fa" aria-pressed="true">Niebieski</button>
+          <button type="button" class="przycisk-koloru" data-kolor="#047857" data-kolor-ciemny="#34d399" aria-pressed="false">Szmaragd</button>
+          <button type="button" class="przycisk-koloru" data-kolor="#b45309" data-kolor-ciemny="#fbbf24" aria-pressed="false">Bursztyn</button>
+        </div>
+      </article>
 
-    <article id="js" class="karta">
-      <h2>3. Lekki JavaScript</h2>
-      <p>JS reaguje na działania użytkownika. Kliknij poprawną odpowiedź, aby sprawdzić mini-quiz:</p>
-      <p class="pytanie-quiz"><strong>Pytanie:</strong> Który znacznik HTML5 służy do oznaczenia głównej nawigacji strony?</p>
-      <div class="odpowiedzi-quiz">
-        <button type="button" class="przycisk-quiz" data-poprawna="false">&lt;menu-top&gt;</button>
-        <button type="button" class="przycisk-quiz" data-poprawna="true">&lt;nav&gt;</button>
-        <button type="button" class="przycisk-quiz" data-poprawna="false">&lt;link&gt;</button>
+      <article id="js" class="karta">
+        <h2>3. Lekki JavaScript</h2>
+        <p>JS reaguje na działania użytkownika. Kliknij poprawną odpowiedź, aby sprawdzić mini-quiz:</p>
+        <p class="pytanie-quiz"><strong>Pytanie:</strong> Który znacznik HTML5 służy do oznaczenia głównej nawigacji strony?</p>
+        <div class="odpowiedzi-quiz">
+          <button type="button" class="przycisk-quiz" data-poprawna="false">&lt;menu-top&gt;</button>
+          <button type="button" class="przycisk-quiz" data-poprawna="true">&lt;nav&gt;</button>
+          <button type="button" class="przycisk-quiz" data-poprawna="false">&lt;link&gt;</button>
+        </div>
+        <p id="wynik-quizu" class="wynik-quizu" aria-live="polite"></p>
+      </article>
+    </div>
+
+    <section id="notatnik" class="notatnik-box">
+      <div class="notatnik-naglowek">
+        <h2>4. Notatnik online (brudnopis ucznia)</h2>
+        <span id="status-zapisu" class="status-zapisu" role="status">Gotowy do pisania</span>
       </div>
-      <p id="wynik-quizu" class="wynik-quizu" aria-live="polite"></p>
-    </article>
+      <p class="opis-notatnika">
+        Wpisz tu swoje notatki z lekcji lub fragment kodu. Treść zapisuje się automatycznie w Twojej przeglądarce (<code>localStorage</code>) – nie trafia na serwer.
+      </p>
+      <label for="pole-notatki" class="etykieta-ukryta">Treść notatki</label>
+      <textarea id="pole-notatki" class="pole-notatki" rows="6" placeholder="Zacznij pisać notatkę z HTML/CSS albo wklej swój kod..."></textarea>
+      <div class="notatnik-akcje">
+        <button type="button" id="pobierz-notatke" class="przycisk-akcji">Pobierz jako .txt</button>
+        <button type="button" id="wyczysc-notatke" class="przycisk-drugi">Wyczyść brudnopis</button>
+        <span id="licznik-znakow" class="licznik-znakow">0 znaków</span>
+      </div>
+    </section>
   </main>
-
-  <section id="notatnik" class="kontener notatnik-box">
-    <div class="notatnik-naglowek">
-      <h2>4. Notatnik online (brudnopis ucznia)</h2>
-      <span id="status-zapisu" class="status-zapisu">Gotowy do pisania</span>
-    </div>
-    <p class="opis-notatnika">
-      Wpisz tu swoje notatki z lekcji lub fragment kodu. Treść zapisuje się automatycznie w Twojej przeglądarce (<code>localStorage</code>) – nie trafia na serwer.
-    </p>
-    <label for="pole-notatki" class="etykieta-ukryta">Treść notatki</label>
-    <textarea id="pole-notatki" class="pole-notatki" rows="6" placeholder="Zacznij pisać notatkę z HTML/CSS albo wklej swój kod..."></textarea>
-    <div class="notatnik-akcje">
-      <button type="button" id="pobierz-notatke" class="przycisk-akcji">Pobierz jako .txt</button>
-      <button type="button" id="wyczysc-notatke" class="przycisk-koloru">Wyczyść brudnopis</button>
-      <span id="licznik-znakow" class="licznik-znakow">0 znaków</span>
-    </div>
-  </section>
 
   <footer class="stopka">
     <div class="kontener">
