@@ -20,8 +20,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const usunZPamieci = (klucz) => {
     try {
       localStorage.removeItem(klucz);
+      return true;
     } catch {
-      // Ignorujemy brak dostępu do pamięci lokalnej
+      return false;
     }
   };
 
@@ -38,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const czyCiemny = document.body.classList.toggle("ciemny");
       przyciskMotywu.textContent = czyCiemny ? "☀️ Tryb jasny" : "🌙 Tryb ciemny";
       przyciskMotywu.setAttribute("aria-pressed", String(czyCiemny));
+      aktualizujAkcent();
       zapiszWPamieci("motyw-notatnika", czyCiemny ? "ciemny" : "jasny");
     });
   }
@@ -62,18 +64,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 3. Zmiana zmiennych CSS --akcent i --akcent-tekst na żywo
   const przyciskiKolorow = document.querySelectorAll(".grupa-kolorow .przycisk-koloru");
+  const aktualizujAkcent = () => {
+    const aktywnyPrzycisk = document.querySelector(".grupa-kolorow .przycisk-koloru.aktywny");
+    if (!aktywnyPrzycisk) return;
+
+    const kolor = aktywnyPrzycisk.dataset.kolor;
+    if (!kolor) return;
+
+    const kolorCiemny = aktywnyPrzycisk.dataset.kolorCiemny || kolor;
+    document.documentElement.style.setProperty("--akcent", kolor);
+    document.documentElement.style.setProperty(
+      "--akcent-tekst",
+      document.body.classList.contains("ciemny") ? kolorCiemny : kolor
+    );
+  };
+
   przyciskiKolorow.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const kolor = btn.dataset.kolor;
-      const kolorCiemny = btn.dataset.kolorCiemny || kolor;
-      if (!kolor) return;
-
-      document.documentElement.style.setProperty("--akcent", kolor);
-      if (document.body.classList.contains("ciemny")) {
-        document.documentElement.style.setProperty("--akcent-tekst", kolorCiemny);
-      } else {
-        document.documentElement.style.setProperty("--akcent-tekst", kolor);
-      }
+      if (!btn.dataset.kolor) return;
 
       przyciskiKolorow.forEach((b) => {
         b.classList.remove("aktywny");
@@ -81,8 +89,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       btn.classList.add("aktywny");
       btn.setAttribute("aria-pressed", "true");
+      aktualizujAkcent();
     });
   });
+  aktualizujAkcent();
 
   // 4. Obsługa mini-quizu w karcie JavaScript
   const przyciskiQuiz = document.querySelectorAll(".przycisk-quiz");
@@ -101,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
- // 5. Notatnik online: localStorage, numery wierszy, prosty podgląd składni i eksport .txt
+  // 5. Notatnik online: localStorage, numery wierszy, prosty podgląd składni i eksport .txt
   const poleNotatki = document.getElementById("pole-notatki");
   const numeryWierszy = document.getElementById("numery-wierszy");
   const podgladSkladni = document.querySelector("#podglad-skladni code");
@@ -115,33 +125,23 @@ document.addEventListener("DOMContentLoaded", () => {
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;");
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
 
   const kolorujSkladnie = (tekst) => {
     if (!tekst) return '<span class="sk-komentarz">Brak treści do podświetlenia…</span>';
 
-    // Najpierw bezpiecznie escapujemy znaki HTML, potem kolorujemy proste wzorce
-    let wynik = escapujHtml(tekst);
+    const wzorzec = /(<!--[\s\S]*?-->|<\/?[a-zA-Z][^<>]*>|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|([\s\S])/g;
+    return tekst.replace(wzorzec, (fragment, skladnia, znak) => {
+      if (!skladnia) return escapujHtml(znak);
 
-    // Komentarze HTML <!-- ... -->
-    wynik = wynik.replace(
-      /(&lt;!--[\s\S]*?--&gt;)/g,
-      '<span class="sk-komentarz">$1</span>'
-    );
-
-    // Ciągi w cudzysłowie
-    wynik = wynik.replace(
-      /(&quot;.*?&quot;)/g,
-      '<span class="sk-tekst-cudzyslow">$1</span>'
-    );
-
-    // Znaczniki HTML &lt;...&gt;
-    wynik = wynik.replace(
-      /(&lt;\/?[a-zA-Z0-9-]+(?:\s+[^&gt;]*)?&gt;)/g,
-      '<span class="sk-tag">$1</span>'
-    );
-
-    return wynik;
+      const klasa = skladnia.startsWith("<!--")
+        ? "sk-komentarz"
+        : skladnia.startsWith("<")
+          ? "sk-tag"
+          : "sk-tekst-cudzyslow";
+      return `<span class="${klasa}">${escapujHtml(skladnia)}</span>`;
+    });
   };
 
   const aktualizujNumeryWierszy = () => {
@@ -152,7 +152,6 @@ document.addEventListener("DOMContentLoaded", () => {
       linie.push(i);
     }
     numeryWierszy.textContent = linie.join("\n");
-    numeryWierszy.scrollTop = poleNotatki.scrollTop;
   };
 
   const aktualizujPodglad = () => {
@@ -166,6 +165,31 @@ document.addEventListener("DOMContentLoaded", () => {
     licznikZnakow.textContent = `${dlugosc} ${dlugosc === 1 ? "znak" : "znaków"}`;
   };
 
+  let zaplanowanaAktualizacja = null;
+  const zaplanujAktualizacjeEdytora = () => {
+    if (zaplanowanaAktualizacja !== null) return;
+    zaplanowanaAktualizacja = requestAnimationFrame(() => {
+      zaplanowanaAktualizacja = null;
+      aktualizujNumeryWierszy();
+      aktualizujPodglad();
+    });
+  };
+
+  let timerZapisu = null;
+  const zaplanujZapis = () => {
+    if (timerZapisu !== null) clearTimeout(timerZapisu);
+    if (statusZapisu) statusZapisu.textContent = "Oczekiwanie na zapis…";
+    timerZapisu = setTimeout(() => {
+      timerZapisu = null;
+      const zapisano = zapiszWPamieci("tresc-notatnika-w4p", poleNotatki.value);
+      if (statusZapisu) {
+        statusZapisu.textContent = zapisano
+          ? "Zapisano lokalnie ✓"
+          : "Brak dostępu do pamięci lokalnej";
+      }
+    }, 300);
+  };
+
   if (poleNotatki) {
     const zapisanaTresc = pobierzZPamieci("tresc-notatnika-w4p");
     if (zapisanaTresc) {
@@ -173,26 +197,24 @@ document.addEventListener("DOMContentLoaded", () => {
       if (statusZapisu) statusZapisu.textContent = "Wczytano zapisaną notatkę";
     }
     aktualizujLicznik();
-    aktualizujNumeryWierszy();
-    aktualizujPodglad();
+    zaplanujAktualizacjeEdytora();
+
+    if (numeryWierszy && "ResizeObserver" in window) {
+      const obserwatorRozmiaru = new ResizeObserver(() => {
+        numeryWierszy.style.height = `${poleNotatki.getBoundingClientRect().height}px`;
+        numeryWierszy.scrollTop = poleNotatki.scrollTop;
+      });
+      obserwatorRozmiaru.observe(poleNotatki);
+    }
 
     poleNotatki.addEventListener("input", () => {
-      const zapisano = zapiszWPamieci("tresc-notatnika-w4p", poleNotatki.value);
+      zaplanujZapis();
       aktualizujLicznik();
-      aktualizujNumeryWierszy();
-      aktualizujPodglad();
-      if (statusZapisu) {
-        statusZapisu.textContent = zapisano ? "Zapisano lokalnie ✓" : "Brak dostępu do pamięci lokalnej";
-      }
+      zaplanujAktualizacjeEdytora();
     });
 
     poleNotatki.addEventListener("scroll", () => {
-      if (numeryWierszy) {
-        numeryWierszy.scrollTop = poleNotatki.scrollTop;
-      }
-      if (poleNotatki.style.height) {
-        numeryWierszy.style.height = `${poleNotatki.clientHeight}px`;
-      }
+      if (numeryWierszy) numeryWierszy.scrollTop = poleNotatki.scrollTop;
     });
   }
 
@@ -214,12 +236,20 @@ document.addEventListener("DOMContentLoaded", () => {
     przyciskWyczysc.addEventListener("click", () => {
       if (!poleNotatki.value) return;
       if (confirm("Czy na pewno wyczyścić zawartość brudnopisu?")) {
+        if (timerZapisu !== null) {
+          clearTimeout(timerZapisu);
+          timerZapisu = null;
+        }
         poleNotatki.value = "";
-        usunZPamieci("tresc-notatnika-w4p");
+        const usunieto = usunZPamieci("tresc-notatnika-w4p");
         aktualizujLicznik();
-        aktualizujNumeryWierszy();
-        aktualizujPodglad();
-        if (statusZapisu) statusZapisu.textContent = "Brudnopis wyczyszczony";
+        zaplanujAktualizacjeEdytora();
+        if (statusZapisu) {
+          statusZapisu.textContent = usunieto
+            ? "Brudnopis wyczyszczony"
+            : "Brudnopis wyczyszczony, ale nie udało się usunąć zapisu lokalnego";
+        }
       }
     });
   }
+});
