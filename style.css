@@ -1,0 +1,71 @@
+:root {
+  --tlo: #f4f6f9;
+  --karta: #ffffff;
+  --tekst: #1e293b;
+  --wyciszony: #64748b;
+  --akcent: #1d4ed8;
+  --ramka: #e2e8f0;
+  --promien: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--tlo);
+  color: var(--tekst);
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.kontener {
+  width: min(1000px, 92%);
+  margin-inline: auto;
+}
+
+.top {
+  background: var(--akcent);
+  color: #fff;
+  padding: 2.5rem 0;
+  margin-bottom: 2rem;
+}
+
+.top h1 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  margin-bottom: 0.4rem;
+}
+
+.siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  flex: 1;
+}
+
+.karta {
+  background: var(--karta);
+  border: 1px solid var(--ramka);
+  border-radius: var(--promien);
+  padding: 1.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.karta h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+  color: var(--akcent);
+}
+
+.stopka {
+  margin-top: 3rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--ramka);
+  color: var(--wyciszony);
+  text-align: center;
+}
