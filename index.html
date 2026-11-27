@@ -85,10 +85,20 @@
         <span id="status-zapisu" class="status-zapisu" role="status">Gotowy do pisania</span>
       </div>
       <p class="opis-notatnika">
-        Wpisz tu swoje notatki z lekcji lub fragment kodu. Treść zapisuje się automatycznie w Twojej przeglądarce (<code>localStorage</code>) – nie trafia na serwer.
+        Wpisz notatki lub fragment kodu HTML/CSS. Zapisuje się w przeglądarce (<code>localStorage</code>), a poniżej widzisz numery wierszy i prosty podgląd składni.
       </p>
-      <label for="pole-notatki" class="etykieta-ukryta">Treść notatki</label>
-      <textarea id="pole-notatki" class="pole-notatki" rows="6" placeholder="Zacznij pisać notatkę z HTML/CSS albo wklej swój kod..."></textarea>
+
+      <div class="edytor-siatka">
+        <div id="numery-wierszy" class="numery-wierszy" aria-hidden="true">1</div>
+        <label for="pole-notatki" class="etykieta-ukryta">Treść notatki</label>
+        <textarea id="pole-notatki" class="pole-notatki" rows="8" placeholder="&lt;h1&gt;Moja strona&lt;/h1&gt;&#10;&lt;p&gt;Pierwsza notatka z lekcji...&lt;/p&gt;"></textarea>
+      </div>
+
+      <div class="podglad-skladni-box">
+        <div class="podglad-naglowek">Podgląd składni</div>
+        <pre id="podglad-skladni" class="podglad-skladni"><code></code></pre>
+      </div>
+
       <div class="notatnik-akcje">
         <button type="button" id="pobierz-notatke" class="przycisk-akcji">Pobierz jako .txt</button>
         <button type="button" id="wyczysc-notatke" class="przycisk-drugi">Wyczyść brudnopis</button>
