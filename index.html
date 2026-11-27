@@ -4,37 +4,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Poligon WWW – HTML5 + CSS + GitHub</title>
+  <title>Warsztat HTML5, CSS3 i JS – Poligon dla nauczyciela i uczniów</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
   <header class="top">
-    <div class="kontener">
-      <h1>Poligon HTML5 &amp; CSS</h1>
-      <p>Wersjonowane na GitHubie, wdrażane automatycznie na Hostido.</p>
+    <div class="kontener top-wnetrze">
+      <div>
+        <h1>Warsztat HTML5, CSS3 i JS</h1>
+        <p>Poligon pokazowy: zobacz, jak współdziałają szkielet, styl i interakcja.</p>
+      </div>
+      <button type="button" id="przelacznik-motywu" class="przycisk-motywu" aria-pressed="false">
+        🌙 Tryb ciemny
+      </button>
     </div>
   </header>
 
+  <nav class="nawigacja" aria-label="Nawigacja główna">
+    <div class="kontener nawigacja-lista">
+      <a href="#html">1. Szkielet HTML5</a>
+      <a href="#css">2. Styl CSS3</a>
+      <a href="#js">3. Interakcja JS</a>
+      <a href="#wskazowka">Jak podglądać kod?</a>
+    </div>
+  </nav>
+
   <main class="kontener siatka">
-    <article class="karta">
-      <h2>1. Czysty kod</h2>
-      <p>Semantyczny HTML5 bez bazy danych, bez ciężkich kreatorów i zbędnych skryptów.</p>
+    <article id="html" class="karta">
+      <h2>1. Semantyczny HTML5</h2>
+      <p>HTML odpowiada za treść i strukturę. Zamiast samych <code>&lt;div&gt;</code> używamy znaczników opisujących rolę elementu:</p>
+      <ul class="lista-znacznikow">
+        <li><code>&lt;header&gt;</code> – nagłówek strony</li>
+        <li><code>&lt;nav&gt;</code> – menu nawigacyjne</li>
+        <li><code>&lt;main&gt;</code> i <code>&lt;article&gt;</code> – treść główna</li>
+        <li><code>&lt;footer&gt;</code> – stopka strony</li>
+      </ul>
+      <button type="button" id="przycisk-kod" class="przycisk-akcji" aria-expanded="false">
+        Pokaż przykład szkieletu
+      </button>
+      <pre id="przyklad-kod" class="blok-kodu" hidden><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="pl"&gt;
+  &lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;Tytuł&lt;/header&gt;
+    &lt;main&gt;Treść&lt;/main&gt;
+    &lt;footer&gt;Stopka&lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
     </article>
 
-    <article class="karta">
-      <h2>2. Nowoczesny CSS</h2>
-      <p>Zmienne CSS w <code>:root</code> oraz responsywny CSS Grid dopasowujący się do ekranu.</p>
+    <article id="css" class="karta">
+      <h2>2. Nowoczesny CSS3</h2>
+      <p>CSS odpowiada za wygląd. Kolory trzymamy w zmiennych <code>:root</code>, więc zmiana jednej wartości odświeża całą stronę.</p>
+      <p class="opis-pomocniczy">Przetestuj działanie zmiennej <code>--akcent</code> na żywo:</p>
+      <div class="grupa-kolorow" role="group" aria-label="Wybór koloru przewodniego">
+        <button type="button" class="przycisk-koloru aktywny" data-kolor="#1d4ed8">Niebieski</button>
+        <button type="button" class="przycisk-koloru" data-kolor="#047857">Szmaragd</button>
+        <button type="button" class="przycisk-koloru" data-kolor="#b45309">Bursztyn</button>
+      </div>
     </article>
 
-    <article class="karta">
-      <h2>3. GitHub + AI</h2>
-      <p>Pełna historia zmian, bezpieczne gałęzie i szybkie prototypowanie z pomocą AI.</p>
+    <article id="js" class="karta">
+      <h2>3. Lekki JavaScript</h2>
+      <p>JS reaguje na działania użytkownika. Kliknij poprawną odpowiedź, aby sprawdzić mini-quiz:</p>
+      <p class="pytanie-quiz"><strong>Pytanie:</strong> Który znacznik HTML5 służy do oznaczenia głównej nawigacji strony?</p>
+      <div class="odpowiedzi-quiz">
+        <button type="button" class="przycisk-quiz" data-poprawna="false">&lt;menu-top&gt;</button>
+        <button type="button" class="przycisk-quiz" data-poprawna="true">&lt;nav&gt;</button>
+        <button type="button" class="przycisk-quiz" data-poprawna="false">&lt;link&gt;</button>
+      </div>
+      <p id="wynik-quizu" class="wynik-quizu" aria-live="polite"></p>
     </article>
   </main>
 
+  <section id="wskazowka" class="kontener notatnik-box">
+    <h2>Wskazówka dla ucznia na lekcji</h2>
+    <p id="status-notatnika">Naciśnij <strong>Ctrl + U</strong> w przeglądarce, aby zobaczyć czysty kod źródłowy tej strony, albo <strong>F12</strong>, aby podejrzeć style CSS na żywo.</p>
+  </section>
+
   <footer class="stopka">
     <div class="kontener">
-      <small>Środowisko testowe • w4p-notatnik.orzysz.info</small>
+      <small>Poligon dydaktyczny HTML5 / CSS3 / JS • w4p-notatnik.orzysz.info</small>
     </div>
   </footer>
 </body>
