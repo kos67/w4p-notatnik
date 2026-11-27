@@ -310,7 +310,96 @@ body.ciemny .wynik-quizu.blad {
   color: var(--wyciszony);
   text-align: center;
 }
+.edytor-siatka {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  border-radius: 8px;
+  border: 1px solid var(--ramka);
+  background: var(--tlo);
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+}
 
+.edytor-siatka:focus-within {
+  outline: 2px solid var(--akcent-tekst);
+  border-color: var(--akcent-tekst);
+}
+
+.numery-wierszy {
+  padding: 0.9rem 0.65rem;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  background: rgba(100, 116, 139, 0.08);
+  border-right: 1px solid var(--ramka);
+  color: var(--wyciszony);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  height: 13.8rem;
+}
+
+.edytor-siatka .pole-notatki {
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  height: 13.8rem;
+  resize: vertical;
+}
+
+.edytor-siatka .pole-notatki:focus {
+  outline: none;
+}
+
+.podglad-skladni-box {
+  background: var(--kod-tlo);
+  color: var(--kod-tekst);
+  border-radius: 8px;
+  border: 1px solid var(--ramka);
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.podglad-naglowek {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--wyciszony);
+  margin-bottom: 0.45rem;
+}
+
+.podglad-skladni {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 2.2rem;
+}
+
+.podglad-skladni code {
+  background: none;
+  padding: 0;
+}
+
+.sk-tag {
+  color: #60a5fa;
+  font-weight: 600;
+}
+
+.sk-atrybut {
+  color: #fbbf24;
+}
+
+.sk-tekst-cudzyslow {
+  color: #34d399;
+}
+
+.sk-komentarz {
+  color: #94a3b8;
+  font-style: italic;
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
