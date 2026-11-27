@@ -77,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "--akcent-tekst",
       document.body.classList.contains("ciemny") ? kolorCiemny : kolor
     );
+    document.body.classList.add("akcent-ustawiony");
   };
 
   przyciskiKolorow.forEach((btn) => {
