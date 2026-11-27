@@ -62,5 +62,56 @@ document.addEventListener("DOMContentLoaded", () => {
         wynikQuizu.className = "wynik-quizu blad";
       }
     });
+
+  // 5. Notatnik online z automatycznym zapisem w localStorage i eksportem do .txt
+  const poleNotatki = document.getElementById("pole-notatki");
+  const statusZapisu = document.getElementById("status-zapisu");
+  const licznikZnakow = document.getElementById("licznik-znakow");
+  const przyciskPobierz = document.getElementById("pobierz-notatke");
+  const przyciskWyczysc = document.getElementById("wyczysc-notatke");
+
+  const aktualizujLicznik = () => {
+    if (!poleNotatki || !licznikZnakow) return;
+    const dlugosc = poleNotatki.value.length;
+    licznikZnakow.textContent = `${dlugosc} ${dlugosc === 1 ? "znak" : "znaków"}`;
+  };
+
+  if (poleNotatki) {
+    const zapisanaTresc = localStorage.getItem("tresc-notatnika-w4p");
+    if (zapisanaTresc) {
+      poleNotatki.value = zapisanaTresc;
+      if (statusZapisu) statusZapisu.textContent = "Wczytano zapisaną notatkę";
+    }
+    aktualizujLicznik();
+
+    poleNotatki.addEventListener("input", () => {
+      localStorage.setItem("tresc-notatnika-w4p", poleNotatki.value);
+      aktualizujLicznik();
+      if (statusZapisu) statusZapisu.textContent = "Zapisano lokalnie ✓";
+    });
+  }
+
+  if (przyciskPobierz && poleNotatki) {
+    przyciskPobierz.addEventListener("click", () => {
+      const blob = new Blob([poleNotatki.value], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "notatka-w4p.txt";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+  }
+
+  if (przyciskWyczysc && poleNotatki) {
+    przyciskWyczysc.addEventListener("click", () => {
+      if (!poleNotatki.value) return;
+      if (confirm("Czy na pewno wyczyścić zawartość brudnopisu?")) {
+        poleNotatki.value = "";
+        localStorage.removeItem("tresc-notatnika-w4p");
+        aktualizujLicznik();
+        if (statusZapisu) statusZapisu.textContent = "Brudnopis wyczyszczony";
+      }
+    });
+  }
   });
 });
