@@ -101,12 +101,64 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 5. Notatnik online z automatycznym zapisem w localStorage i eksportem do .txt
+ // 5. Notatnik online: localStorage, numery wierszy, prosty podgląd składni i eksport .txt
   const poleNotatki = document.getElementById("pole-notatki");
+  const numeryWierszy = document.getElementById("numery-wierszy");
+  const podgladSkladni = document.querySelector("#podglad-skladni code");
   const statusZapisu = document.getElementById("status-zapisu");
   const licznikZnakow = document.getElementById("licznik-znakow");
   const przyciskPobierz = document.getElementById("pobierz-notatke");
   const przyciskWyczysc = document.getElementById("wyczysc-notatke");
+
+  const escapujHtml = (tekst) =>
+    tekst
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+
+  const kolorujSkladnie = (tekst) => {
+    if (!tekst) return '<span class="sk-komentarz">Brak treści do podświetlenia…</span>';
+
+    // Najpierw bezpiecznie escapujemy znaki HTML, potem kolorujemy proste wzorce
+    let wynik = escapujHtml(tekst);
+
+    // Komentarze HTML <!-- ... -->
+    wynik = wynik.replace(
+      /(&lt;!--[\s\S]*?--&gt;)/g,
+      '<span class="sk-komentarz">$1</span>'
+    );
+
+    // Ciągi w cudzysłowie
+    wynik = wynik.replace(
+      /(&quot;.*?&quot;)/g,
+      '<span class="sk-tekst-cudzyslow">$1</span>'
+    );
+
+    // Znaczniki HTML &lt;...&gt;
+    wynik = wynik.replace(
+      /(&lt;\/?[a-zA-Z0-9-]+(?:\s+[^&gt;]*)?&gt;)/g,
+      '<span class="sk-tag">$1</span>'
+    );
+
+    return wynik;
+  };
+
+  const aktualizujNumeryWierszy = () => {
+    if (!poleNotatki || !numeryWierszy) return;
+    const liczbaLinii = Math.max(1, poleNotatki.value.split("\n").length);
+    const linie = [];
+    for (let i = 1; i <= liczbaLinii; i += 1) {
+      linie.push(i);
+    }
+    numeryWierszy.textContent = linie.join("\n");
+    numeryWierszy.scrollTop = poleNotatki.scrollTop;
+  };
+
+  const aktualizujPodglad = () => {
+    if (!poleNotatki || !podgladSkladni) return;
+    podgladSkladni.innerHTML = kolorujSkladnie(poleNotatki.value);
+  };
 
   const aktualizujLicznik = () => {
     if (!poleNotatki || !licznikZnakow) return;
@@ -121,12 +173,25 @@ document.addEventListener("DOMContentLoaded", () => {
       if (statusZapisu) statusZapisu.textContent = "Wczytano zapisaną notatkę";
     }
     aktualizujLicznik();
+    aktualizujNumeryWierszy();
+    aktualizujPodglad();
 
     poleNotatki.addEventListener("input", () => {
       const zapisano = zapiszWPamieci("tresc-notatnika-w4p", poleNotatki.value);
       aktualizujLicznik();
+      aktualizujNumeryWierszy();
+      aktualizujPodglad();
       if (statusZapisu) {
         statusZapisu.textContent = zapisano ? "Zapisano lokalnie ✓" : "Brak dostępu do pamięci lokalnej";
+      }
+    });
+
+    poleNotatki.addEventListener("scroll", () => {
+      if (numeryWierszy) {
+        numeryWierszy.scrollTop = poleNotatki.scrollTop;
+      }
+      if (poleNotatki.style.height) {
+        numeryWierszy.style.height = `${poleNotatki.clientHeight}px`;
       }
     });
   }
@@ -152,8 +217,9 @@ document.addEventListener("DOMContentLoaded", () => {
         poleNotatki.value = "";
         usunZPamieci("tresc-notatnika-w4p");
         aktualizujLicznik();
+        aktualizujNumeryWierszy();
+        aktualizujPodglad();
         if (statusZapisu) statusZapisu.textContent = "Brudnopis wyczyszczony";
       }
     });
   }
-});
