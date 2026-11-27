@@ -26,7 +26,7 @@
       <a href="#html">1. Szkielet HTML5</a>
       <a href="#css">2. Styl CSS3</a>
       <a href="#js">3. Interakcja JS</a>
-      <a href="#wskazowka">Jak podglądać kod?</a>
+      <a href="#notatnik">4. Notatnik online</a>
     </div>
   </nav>
 
@@ -78,9 +78,21 @@
     </article>
   </main>
 
-  <section id="wskazowka" class="kontener notatnik-box">
-    <h2>Wskazówka dla ucznia na lekcji</h2>
-    <p id="status-notatnika">Naciśnij <strong>Ctrl + U</strong> w przeglądarce, aby zobaczyć czysty kod źródłowy tej strony, albo <strong>F12</strong>, aby podejrzeć style CSS na żywo.</p>
+  <section id="notatnik" class="kontener notatnik-box">
+    <div class="notatnik-naglowek">
+      <h2>4. Notatnik online (brudnopis ucznia)</h2>
+      <span id="status-zapisu" class="status-zapisu">Gotowy do pisania</span>
+    </div>
+    <p class="opis-notatnika">
+      Wpisz tu swoje notatki z lekcji lub fragment kodu. Treść zapisuje się automatycznie w Twojej przeglądarce (<code>localStorage</code>) – nie trafia na serwer.
+    </p>
+    <label for="pole-notatki" class="etykieta-ukryta">Treść notatki</label>
+    <textarea id="pole-notatki" class="pole-notatki" rows="6" placeholder="Zacznij pisać notatkę z HTML/CSS albo wklej swój kod..."></textarea>
+    <div class="notatnik-akcje">
+      <button type="button" id="pobierz-notatke" class="przycisk-akcji">Pobierz jako .txt</button>
+      <button type="button" id="wyczysc-notatke" class="przycisk-koloru">Wyczyść brudnopis</button>
+      <span id="licznik-znakow" class="licznik-znakow">0 znaków</span>
+    </div>
   </section>
 
   <footer class="stopka">
