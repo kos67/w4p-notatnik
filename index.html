@@ -94,9 +94,35 @@
         <textarea id="pole-notatki" class="pole-notatki" rows="8" wrap="off" placeholder="&lt;h1&gt;Moja strona&lt;/h1&gt;&#10;&lt;p&gt;Pierwsza notatka z lekcji...&lt;/p&gt;"></textarea>
       </div>
 
-      <div class="podglad-skladni-box">
-        <div class="podglad-naglowek">Podgląd składni</div>
-        <pre id="podglad-skladni" class="podglad-skladni"><code></code></pre>
+      <div class="podglady-siatka">
+        <div class="podglad-skladni-box">
+          <div class="podglad-naglowek">Podgląd składni</div>
+          <pre id="podglad-skladni" class="podglad-skladni"><code></code></pre>
+        </div>
+
+        <div class="podglad-renderu-box">
+          <div class="podglad-naglowek podglad-naglowek-z-akcja">
+            <span>Bezpieczny podgląd HTML</span>
+            <button type="button" id="odswiez-podglad-html" class="przycisk-drugi przycisk-mini">
+              Odśwież
+            </button>
+          </div>
+          <iframe
+            id="podglad-html"
+            class="podglad-html"
+            title="Bezpieczny podgląd renderowanego HTML"
+            sandbox=""
+            loading="lazy"
+            referrerpolicy="no-referrer"
+          ></iframe>
+          <p id="status-podgladu-html" class="status-podgladu-html" aria-live="polite">
+            Podgląd gotowy
+          </p>
+          <div class="wskazowki-box">
+            <h3 class="wskazowki-tytul">Wskazówki szkolne</h3>
+            <div id="wskazowki-html" class="wskazowki-html" aria-live="polite"></div>
+          </div>
+        </div>
       </div>
 
       <div class="notatnik-akcje">
