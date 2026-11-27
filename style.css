@@ -5,13 +5,31 @@
   --wyciszony: #64748b;
   --akcent: #1d4ed8;
   --ramka: #e2e8f0;
+  --kod-tlo: #0f172a;
+  --kod-tekst: #e2e8f0;
+  --cien: 0 6px 18px rgba(15, 23, 42, 0.06);
   --promien: 12px;
+}
+
+body.ciemny {
+  --tlo: #0f172a;
+  --karta: #1e293b;
+  --tekst: #f1f5f9;
+  --wyciszony: #94a3b8;
+  --ramka: #334155;
+  --kod-tlo: #020617;
+  --kod-tekst: #f8fafc;
+  --cien: 0 8px 22px rgba(0, 0, 0, 0.35);
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -22,30 +40,77 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .kontener {
-  width: min(1000px, 92%);
+  width: min(1040px, 92%);
   margin-inline: auto;
 }
 
 .top {
   background: var(--akcent);
   color: #fff;
-  padding: 2.5rem 0;
-  margin-bottom: 2rem;
+  padding: 2.2rem 0;
+  transition: background-color 0.25s ease;
+}
+
+.top-wnetrze {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .top h1 {
-  font-size: clamp(1.6rem, 3vw, 2.3rem);
-  margin-bottom: 0.4rem;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  margin-bottom: 0.35rem;
+}
+
+.przycisk-motywu {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.przycisk-motywu:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.nawigacja {
+  background: var(--karta);
+  border-bottom: 1px solid var(--ramka);
+  margin-bottom: 2rem;
+}
+
+.nawigacja-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 0.75rem 0;
+}
+
+.nawigacja-lista a {
+  color: var(--tekst);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.nawigacja-lista a:hover {
+  color: var(--akcent);
 }
 
 .siatka {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.25rem;
-  flex: 1;
 }
 
 .karta {
@@ -53,18 +118,131 @@ body {
   border: 1px solid var(--ramka);
   border-radius: var(--promien);
   padding: 1.5rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--cien);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+.karta:hover {
+  transform: translateY(-3px);
 }
 
 .karta h2 {
   font-size: 1.15rem;
-  margin-bottom: 0.5rem;
   color: var(--akcent);
+  transition: color 0.25s ease;
+}
+
+.lista-znacznikow {
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+code {
+  background: rgba(100, 116, 139, 0.16);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+
+.przycisk-akcji,
+.przycisk-koloru,
+.przycisk-quiz {
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--ramka);
+  background: var(--tlo);
+  color: var(--tekst);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.przycisk-akcji {
+  align-self: flex-start;
+  background: var(--akcent);
+  color: #fff;
+  border-color: var(--akcent);
+}
+
+.przycisk-akcji:hover {
+  opacity: 0.92;
+}
+
+.blok-kodu {
+  background: var(--kod-tlo);
+  color: var(--kod-tekst);
+  padding: 0.85rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.blok-kodu code {
+  background: none;
+  padding: 0;
+}
+
+.grupa-kolorow,
+.odpowiedzi-quiz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.przycisk-koloru.aktywny {
+  border-color: var(--akcent);
+  background: var(--akcent);
+  color: #fff;
+}
+
+.wynik-quizu {
+  font-weight: 600;
+  min-height: 1.5em;
+}
+
+.wynik-quizu.ok {
+  color: #15803d;
+}
+
+.wynik-quizu.blad {
+  color: #b91c1c;
+}
+
+body.ciemny .wynik-quizu.ok {
+  color: #4ade80;
+}
+
+body.ciemny .wynik-quizu.blad {
+  color: #f87171;
+}
+
+.notatnik-box {
+  margin-top: 1.5rem;
+  background: var(--karta);
+  border: 1px solid var(--ramka);
+  border-left: 4px solid var(--akcent);
+  border-radius: var(--promien);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--cien);
+}
+
+.notatnik-box h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.35rem;
 }
 
 .stopka {
-  margin-top: 3rem;
+  margin-top: auto;
   padding: 1.25rem 0;
+  margin-top: 3rem;
   border-top: 1px solid var(--ramka);
   color: var(--wyciszony);
   text-align: center;
