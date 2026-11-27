@@ -26,6 +26,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
+  let odswiezPodgladRenderuHtml = () => {};
+
   // 1. Przełącznik trybu jasnego i ciemnego
   const przyciskMotywu = document.getElementById("przelacznik-motywu");
   if (przyciskMotywu) {
@@ -40,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
       przyciskMotywu.textContent = czyCiemny ? "☀️ Tryb jasny" : "🌙 Tryb ciemny";
       przyciskMotywu.setAttribute("aria-pressed", String(czyCiemny));
       aktualizujAkcent();
+      odswiezPodgladRenderuHtml(true);
       zapiszWPamieci("motyw-notatnika", czyCiemny ? "ciemny" : "jasny");
     });
   }
@@ -78,6 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.classList.contains("ciemny") ? kolorCiemny : kolor
     );
     document.body.classList.add("akcent-ustawiony");
+    odswiezPodgladRenderuHtml(true);
   };
 
   przyciskiKolorow.forEach((btn) => {
@@ -112,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 5. Notatnik online: localStorage, numery wierszy, prosty podgląd składni i eksport .txt
+ // 5. Notatnik online: localStorage, numery wierszy, prosty podgląd składni i eksport .txt
   const poleNotatki = document.getElementById("pole-notatki");
   const numeryWierszy = document.getElementById("numery-wierszy");
   const podgladSkladni = document.querySelector("#podglad-skladni code");
@@ -120,6 +124,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const licznikZnakow = document.getElementById("licznik-znakow");
   const przyciskPobierz = document.getElementById("pobierz-notatke");
   const przyciskWyczysc = document.getElementById("wyczysc-notatke");
+  const podgladHtml = document.getElementById("podglad-html");
+  const przyciskOdswiezPodgladHtml = document.getElementById("odswiez-podglad-html");
+  const statusPodgladuHtml = document.getElementById("status-podgladu-html");
+  const wskazowkiHtml = document.getElementById("wskazowki-html");
 
   const escapujHtml = (tekst) =>
     tekst
@@ -191,6 +199,138 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 300);
   };
 
+  const pobierzKolorZmienna = (nazwaZmiennej, wartoscDomyslna) => {
+    const wartosc = getComputedStyle(document.body).getPropertyValue(nazwaZmiennej).trim();
+    return wartosc || wartoscDomyslna;
+  };
+
+  const zbudujSrcdoc = (trescUcznia) => {
+    const tlo = pobierzKolorZmienna("--karta", "#ffffff");
+    const tekst = pobierzKolorZmienna("--tekst", "#1e293b");
+    const ramka = pobierzKolorZmienna("--ramka", "#e2e8f0");
+    const czyCiemny = document.body.classList.contains("ciemny");
+    const kodUcznia = trescUcznia.trim() ? trescUcznia : "<p><em>Brak treści do renderowania.</em></p>";
+
+    return `<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      :root { color-scheme: ${czyCiemny ? "dark" : "light"}; }
+      html, body {
+        margin: 0;
+        padding: 12px;
+        background: ${tlo};
+        color: ${tekst};
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+      }
+      * { box-sizing: border-box; }
+      img, video, iframe, canvas, svg { max-width: 100%; height: auto; }
+      pre { white-space: pre-wrap; word-break: break-word; }
+      table { border-collapse: collapse; }
+      td, th { border: 1px solid ${ramka}; padding: 0.3rem 0.45rem; }
+    </style>
+  </head>
+  <body>${kodUcznia}</body>
+</html>`;
+  };
+
+  const wykryjTypoweBledyHtml = (trescUcznia) => {
+    const bledy = [];
+    const parser = new DOMParser();
+    const dokument = parser.parseFromString(trescUcznia, "text/html");
+
+    const obrazyBezAlt = dokument.querySelectorAll("img:not([alt]), img[alt='']").length;
+    if (obrazyBezAlt > 0) {
+      bledy.push(`Dodaj atrybut alt do obrazów: znaleziono ${obrazyBezAlt}.`);
+    }
+
+    const licznikId = new Map();
+    dokument.querySelectorAll("[id]").forEach((element) => {
+      const id = element.id.trim();
+      if (!id) return;
+      licznikId.set(id, (licznikId.get(id) || 0) + 1);
+    });
+    const zduplikowaneId = [...licznikId.entries()]
+      .filter(([, liczba]) => liczba > 1)
+      .map(([id]) => id);
+    if (zduplikowaneId.length > 0) {
+      bledy.push(`Zduplikowane wartości id: ${zduplikowaneId.join(", ")}.`);
+    }
+
+    const tagiPuste = new Set([
+      "area", "base", "br", "col", "embed", "hr", "img", "input",
+      "link", "meta", "param", "source", "track", "wbr"
+    ]);
+    const stosTagow = [];
+    const bezKomentarzy = trescUcznia.replace(/<!--[\s\S]*?-->/g, "");
+    const wzorzecTagow = /<\/?([a-zA-Z][\w:-]*)(?:\s[^<>]*?)?>/g;
+    let dopasowanie = null;
+
+    while ((dopasowanie = wzorzecTagow.exec(bezKomentarzy)) !== null) {
+      const [pelnyTag, nazwaTagu] = dopasowanie;
+      const tag = nazwaTagu.toLowerCase();
+      const zamykajacy = pelnyTag.startsWith("</");
+      const samozamykajacy = pelnyTag.endsWith("/>") || tagiPuste.has(tag);
+
+      if (samozamykajacy) continue;
+      if (!zamykajacy) {
+        stosTagow.push(tag);
+        continue;
+      }
+
+      if (stosTagow[stosTagow.length - 1] === tag) {
+        stosTagow.pop();
+      } else if (!stosTagow.includes(tag)) {
+        bledy.push(`Wykryto zamknięcie </${tag}> bez pasującego otwarcia.`);
+        break;
+      } else {
+        bledy.push(`Sprawdź kolejność zamykania tagów w okolicy </${tag}>.`);
+        break;
+      }
+    }
+
+    if (bledy.length < 4 && stosTagow.length > 0) {
+      const brakujace = [...new Set(stosTagow.slice(-4))].map((tag) => `<${tag}>`);
+      bledy.push(`Prawdopodobnie niezamknięte tagi: ${brakujace.join(", ")}.`);
+    }
+
+    return bledy;
+  };
+
+  const renderujWskazowkiHtml = (trescUcznia) => {
+    if (!wskazowkiHtml) return;
+    const bledy = wykryjTypoweBledyHtml(trescUcznia);
+    if (bledy.length === 0) {
+      wskazowkiHtml.innerHTML = '<p class="ok">Wygląda dobrze — nie wykryto typowych błędów początkujących.</p>';
+      return;
+    }
+
+    wskazowkiHtml.innerHTML = `<ul>${bledy
+      .map((blad) => `<li>${escapujHtml(blad)}</li>`)
+      .join("")}</ul>`;
+  };
+
+  odswiezPodgladRenderuHtml = (wymuszone = false) => {
+    if (!poleNotatki || !podgladHtml) return;
+    if (statusPodgladuHtml && wymuszone) statusPodgladuHtml.textContent = "Podgląd odświeżony";
+
+    podgladHtml.srcdoc = zbudujSrcdoc(poleNotatki.value);
+    renderujWskazowkiHtml(poleNotatki.value);
+  };
+
+  let timerPodgladuHtml = null;
+  const zaplanujOdswiezeniePodgladuHtml = () => {
+    if (timerPodgladuHtml !== null) clearTimeout(timerPodgladuHtml);
+    if (statusPodgladuHtml) statusPodgladuHtml.textContent = "Aktualizacja podglądu…";
+    timerPodgladuHtml = setTimeout(() => {
+      timerPodgladuHtml = null;
+      odswiezPodgladRenderuHtml(true);
+    }, 420);
+  };
+
   if (poleNotatki) {
     const zapisanaTresc = pobierzZPamieci("tresc-notatnika-w4p");
     if (zapisanaTresc) {
@@ -212,10 +352,23 @@ document.addEventListener("DOMContentLoaded", () => {
       zaplanujZapis();
       aktualizujLicznik();
       zaplanujAktualizacjeEdytora();
+      zaplanujOdswiezeniePodgladuHtml();
     });
 
     poleNotatki.addEventListener("scroll", () => {
       if (numeryWierszy) numeryWierszy.scrollTop = poleNotatki.scrollTop;
+    });
+
+    odswiezPodgladRenderuHtml(true);
+  }
+
+  if (przyciskOdswiezPodgladHtml) {
+    przyciskOdswiezPodgladHtml.addEventListener("click", () => {
+      if (timerPodgladuHtml !== null) {
+        clearTimeout(timerPodgladuHtml);
+        timerPodgladuHtml = null;
+      }
+      odswiezPodgladRenderuHtml(true);
     });
   }
 
@@ -245,6 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const usunieto = usunZPamieci("tresc-notatnika-w4p");
         aktualizujLicznik();
         zaplanujAktualizacjeEdytora();
+        odswiezPodgladRenderuHtml(true);
         if (statusZapisu) {
           statusZapisu.textContent = usunieto
             ? "Brudnopis wyczyszczony"
