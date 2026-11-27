@@ -1,9 +1,34 @@
-
 document.addEventListener("DOMContentLoaded", () => {
+  // Bezpieczne odwoływanie się do localStorage (działa także przy zablokowanej pamięci przeglądarki)
+  const pobierzZPamieci = (klucz) => {
+    try {
+      return localStorage.getItem(klucz);
+    } catch {
+      return null;
+    }
+  };
+
+  const zapiszWPamieci = (klucz, wartosc) => {
+    try {
+      localStorage.setItem(klucz, wartosc);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const usunZPamieci = (klucz) => {
+    try {
+      localStorage.removeItem(klucz);
+    } catch {
+      // Ignorujemy brak dostępu do pamięci lokalnej
+    }
+  };
+
   // 1. Przełącznik trybu jasnego i ciemnego
   const przyciskMotywu = document.getElementById("przelacznik-motywu");
   if (przyciskMotywu) {
-    if (localStorage.getItem("motyw-notatnika") === "ciemny") {
+    if (pobierzZPamieci("motyw-notatnika") === "ciemny") {
       document.body.classList.add("ciemny");
       przyciskMotywu.textContent = "☀️ Tryb jasny";
       przyciskMotywu.setAttribute("aria-pressed", "true");
@@ -13,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const czyCiemny = document.body.classList.toggle("ciemny");
       przyciskMotywu.textContent = czyCiemny ? "☀️ Tryb jasny" : "🌙 Tryb ciemny";
       przyciskMotywu.setAttribute("aria-pressed", String(czyCiemny));
-      localStorage.setItem("motyw-notatnika", czyCiemny ? "ciemny" : "jasny");
+      zapiszWPamieci("motyw-notatnika", czyCiemny ? "ciemny" : "jasny");
     });
   }
 
@@ -35,15 +60,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 3. Zmiana zmiennej CSS --akcent na żywo
-  const przyciskiKolorow = document.querySelectorAll(".przycisk-koloru");
+  // 3. Zmiana zmiennych CSS --akcent i --akcent-tekst na żywo
+  const przyciskiKolorow = document.querySelectorAll(".grupa-kolorow .przycisk-koloru");
   przyciskiKolorow.forEach((btn) => {
     btn.addEventListener("click", () => {
       const kolor = btn.dataset.kolor;
+      const kolorCiemny = btn.dataset.kolorCiemny || kolor;
       if (!kolor) return;
+
       document.documentElement.style.setProperty("--akcent", kolor);
-      przyciskiKolorow.forEach((b) => b.classList.remove("aktywny"));
+      if (document.body.classList.contains("ciemny")) {
+        document.documentElement.style.setProperty("--akcent-tekst", kolorCiemny);
+      } else {
+        document.documentElement.style.setProperty("--akcent-tekst", kolor);
+      }
+
+      przyciskiKolorow.forEach((b) => {
+        b.classList.remove("aktywny");
+        b.setAttribute("aria-pressed", "false");
+      });
       btn.classList.add("aktywny");
+      btn.setAttribute("aria-pressed", "true");
     });
   });
 
@@ -62,6 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
         wynikQuizu.className = "wynik-quizu blad";
       }
     });
+  });
 
   // 5. Notatnik online z automatycznym zapisem w localStorage i eksportem do .txt
   const poleNotatki = document.getElementById("pole-notatki");
@@ -72,12 +110,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const aktualizujLicznik = () => {
     if (!poleNotatki || !licznikZnakow) return;
-    const dlugosc = poleNotatki.value.length;
+    const dlugosc = Array.from(poleNotatki.value).length;
     licznikZnakow.textContent = `${dlugosc} ${dlugosc === 1 ? "znak" : "znaków"}`;
   };
 
   if (poleNotatki) {
-    const zapisanaTresc = localStorage.getItem("tresc-notatnika-w4p");
+    const zapisanaTresc = pobierzZPamieci("tresc-notatnika-w4p");
     if (zapisanaTresc) {
       poleNotatki.value = zapisanaTresc;
       if (statusZapisu) statusZapisu.textContent = "Wczytano zapisaną notatkę";
@@ -85,20 +123,25 @@ document.addEventListener("DOMContentLoaded", () => {
     aktualizujLicznik();
 
     poleNotatki.addEventListener("input", () => {
-      localStorage.setItem("tresc-notatnika-w4p", poleNotatki.value);
+      const zapisano = zapiszWPamieci("tresc-notatnika-w4p", poleNotatki.value);
       aktualizujLicznik();
-      if (statusZapisu) statusZapisu.textContent = "Zapisano lokalnie ✓";
+      if (statusZapisu) {
+        statusZapisu.textContent = zapisano ? "Zapisano lokalnie ✓" : "Brak dostępu do pamięci lokalnej";
+      }
     });
   }
 
   if (przyciskPobierz && poleNotatki) {
     przyciskPobierz.addEventListener("click", () => {
       const blob = new Blob([poleNotatki.value], { type: "text/plain;charset=utf-8" });
+      const adres = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
+      link.href = adres;
       link.download = "notatka-w4p.txt";
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(link.href);
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(adres), 1000);
     });
   }
 
@@ -107,11 +150,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!poleNotatki.value) return;
       if (confirm("Czy na pewno wyczyścić zawartość brudnopisu?")) {
         poleNotatki.value = "";
-        localStorage.removeItem("tresc-notatnika-w4p");
+        usunZPamieci("tresc-notatnika-w4p");
         aktualizujLicznik();
         if (statusZapisu) statusZapisu.textContent = "Brudnopis wyczyszczony";
       }
     });
   }
-  });
 });
