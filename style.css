@@ -314,6 +314,7 @@ body.ciemny .wynik-quizu.blad {
   color: var(--wyciszony);
   text-align: center;
 }
+
 .edytor-siatka {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -334,6 +335,7 @@ body.ciemny .wynik-quizu.blad {
   text-align: right;
   user-select: none;
   overflow: hidden;
+  white-space: pre;
   background: rgba(100, 116, 139, 0.08);
   border-right: 1px solid var(--ramka);
   color: var(--wyciszony);
@@ -400,6 +402,7 @@ body.ciemny .wynik-quizu.blad {
   color: #94a3b8;
   font-style: italic;
 }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
