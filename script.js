@@ -128,6 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const przyciskOdswiezPodgladHtml = document.getElementById("odswiez-podglad-html");
   const statusPodgladuHtml = document.getElementById("status-podgladu-html");
   const wskazowkiHtml = document.getElementById("wskazowki-html");
+  const przyciskiMisji = document.querySelectorAll(".przycisk-misji");
 
   const escapujHtml = (tekst) =>
     tekst
@@ -331,6 +332,73 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 420);
   };
 
+  const szablonyMisji = {
+    "misja-1": `<h1>Mój temat lekcji</h1>
+<p>Tu wpisz krótki opis, o czym jest ta strona lub notatka.</p>
+<ul>
+  <li>Punkt 1 do uzupełnienia</li>
+  <li>Punkt 2 do uzupełnienia</li>
+  <li>Punkt 3 do uzupełnienia</li>
+</ul>`,
+    "misja-2": `<figure>
+  <img src="https://picsum.photos/420/220" alt="">
+  <figcaption>Podpis obrazka: opisz, co przedstawia.</figcaption>
+</figure>
+<p>Uzupełnij atrybut alt tak, aby był pomocny dla osoby, która nie widzi obrazka.</p>`,
+    "misja-3": `<table>
+  <thead>
+    <tr>
+      <th>Przedmiot</th>
+      <th>Ocena</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Informatyka</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>Matematyka</td>
+      <td>4</td>
+    </tr>
+  </tbody>
+</table>`,
+    "misja-4": `<section id="powitanie">
+  <h2 id="problem">Szukamy błędu</h2>
+  <p id="problem">Ten fragment ma celową usterkę do poprawienia.</p>
+</seciton>`
+  };
+
+  const wstawSzablonMisji = (szablon) => {
+    if (!poleNotatki || !szablon) return;
+    const obecnaTresc = poleNotatki.value.trim();
+    const wybranySzablon = szablon.trim();
+    if (
+      obecnaTresc &&
+      obecnaTresc !== wybranySzablon &&
+      !confirm("W notatniku jest już treść. Czy chcesz ją zastąpić szablonem misji?")
+    ) {
+      return;
+    }
+
+    if (timerZapisu !== null) {
+      clearTimeout(timerZapisu);
+      timerZapisu = null;
+    }
+
+    poleNotatki.value = szablon;
+    aktualizujLicznik();
+    zaplanujAktualizacjeEdytora();
+    odswiezPodgladRenderuHtml(true);
+    zaplanujZapis();
+    poleNotatki.focus();
+
+    const sekcjaNotatnika = document.getElementById("notatnik");
+    if (sekcjaNotatnika) {
+      sekcjaNotatnika.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   if (poleNotatki) {
     const zapisanaTresc = pobierzZPamieci("tresc-notatnika-w4p");
     if (zapisanaTresc) {
@@ -360,6 +428,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     odswiezPodgladRenderuHtml(true);
+  }
+
+  if (przyciskiMisji.length > 0) {
+    przyciskiMisji.forEach((przycisk) => {
+      przycisk.addEventListener("click", () => {
+        const misja = przycisk.dataset.misja;
+        if (!misja || !(misja in szablonyMisji)) return;
+        wstawSzablonMisji(szablonyMisji[misja]);
+      });
+    });
   }
 
   if (przyciskOdswiezPodgladHtml) {
