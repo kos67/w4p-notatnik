@@ -251,6 +251,61 @@ body.ciemny .wynik-quizu.blad {
   box-shadow: var(--cien);
 }
 
+.misje-box {
+  margin-top: 1.5rem;
+  background: var(--karta);
+  border: 1px solid var(--ramka);
+  border-radius: var(--promien);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--cien);
+}
+
+.misje-box h2 {
+  color: var(--akcent-tekst);
+  margin-bottom: 0.35rem;
+}
+
+.opis-misji {
+  color: var(--wyciszony);
+  margin-bottom: 0.9rem;
+}
+
+.misje-siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.misja-karta {
+  border: 1px solid var(--ramka);
+  border-radius: 10px;
+  padding: 0.9rem;
+  background: var(--tlo);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.misja-karta:hover {
+  transform: translateY(-2px);
+  border-color: var(--akcent);
+}
+
+.misja-karta h3 {
+  font-size: 1rem;
+  color: var(--akcent-tekst);
+}
+
+.misja-uwaga {
+  border-left: 3px solid var(--akcent);
+  padding-left: 0.55rem;
+}
+
+.przycisk-misji {
+  margin-top: auto;
+}
+
 .notatnik-naglowek {
   display: flex;
   flex-wrap: wrap;
@@ -486,6 +541,10 @@ body.ciemny .wynik-quizu.blad {
   }
 
   .karta:hover {
+    transform: none;
+  }
+
+  .misja-karta:hover {
     transform: none;
   }
 }
